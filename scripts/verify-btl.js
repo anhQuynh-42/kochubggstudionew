@@ -76,31 +76,31 @@ for (const skill of expectedSkills) {
   }
 }
 
-// 3. Validate KOCity n8n workflows (excluding local secret files)
-const workflowFiles = fs
-  .readdirSync(ROOT)
-  .filter(
-    (f) =>
-      f.startsWith('kocity_') &&
-      (f.endsWith('.n8n') || f.endsWith('.json')) &&
-      !f.endsWith('_local.json')
-  );
+// 3. Validate all 11 KOCity n8n workflows inside n8n-workflows/
+const n8nDir = path.join(ROOT, 'n8n-workflows');
+const dirWorkflowFiles = fs.existsSync(n8nDir)
+  ? fs.readdirSync(n8nDir).filter((f) => f.endsWith('.json')).sort((a, b) => parseInt(a, 10) - parseInt(b, 10))
+  : [];
 
-for (const wfFile of workflowFiles) {
+if (dirWorkflowFiles.length < 11) {
+  fail(`Thư mục n8n-workflows/ cần đủ 11 workflows (hiện có ${dirWorkflowFiles.length})`);
+}
+
+for (const wfFile of dirWorkflowFiles) {
   try {
-    const raw = fs.readFileSync(path.join(ROOT, wfFile), 'utf8');
-    if (raw.includes('apify_api_')) {
-      fail(`Phát hiện token bí mật trong ${wfFile}`);
+    const raw = fs.readFileSync(path.join(n8nDir, wfFile), 'utf8');
+    if (/apify_api_|AIzaSy|bot\d{8,}:/i.test(raw)) {
+      fail(`Phát hiện token bí mật trong n8n-workflows/${wfFile}`);
       continue;
     }
     const wf = JSON.parse(raw);
     if (!Array.isArray(wf.nodes) || wf.nodes.length === 0) {
-      fail(`Workflow không có nodes: ${wfFile}`);
+      fail(`Workflow không có nodes: n8n-workflows/${wfFile}`);
       continue;
     }
-    pass(`n8n Workflow hợp lệ (${wf.nodes.length} nodes): ${wfFile}`);
+    pass(`n8n Workflow hợp lệ (${wf.nodes.length} nodes): n8n-workflows/${wfFile}`);
   } catch (err) {
-    fail(`Lỗi JSON trong ${wfFile}: ${err.message}`);
+    fail(`Lỗi JSON trong n8n-workflows/${wfFile}: ${err.message}`);
   }
 }
 

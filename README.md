@@ -12,7 +12,7 @@
 | :---: | :--- | :--- | :--- |
 | **1** | **AI Prompt Engineering** *(xây Website KOCity & xây AI Agents)* | 👉 [docs/AI_PROMPT_ENGINEERING.md](docs/AI_PROMPT_ENGINEERING.md)<br>👉 [docs/prompts-xay-web/00_README.md](docs/prompts-xay-web/00_README.md) | [CLAUDE.md](CLAUDE.md), [docs/prompts-xay-web/](docs/prompts-xay-web/), [KocityAiChatWidget.tsx](src/site/components/KocityAiChatWidget.tsx) |
 | **2** | **Bộ 10 AI Skills** *(10 Skills chuyên biệt + 18 tài liệu tham chiếu)* | 👉 [SKILL.md](SKILL.md)<br>👉 [docs/AI_SKILLS_BTL.md](docs/AI_SKILLS_BTL.md) | [.agents/skills/](.agents/skills/) *(đủ 10/10 thư mục Skill)* |
-| **3** | **AI Prompt Workflow n8n** *(8 Workflows + 2 Apps Scripts + Prompts)* | 👉 [docs/AI_PROMPT_WORKFLOW_N8N.md](docs/AI_PROMPT_WORKFLOW_N8N.md) | `kocity_*.n8n`, `kocity_*.json`, `google_apps_script_*.gs` |
+| **3** | **AI Prompt Workflow n8n** *(11 Workflows + 2 Apps Scripts + Prompts)* | 👉 [docs/AI_PROMPT_WORKFLOW_N8N.md](docs/AI_PROMPT_WORKFLOW_N8N.md) | [n8n-workflows/](n8n-workflows/) *(đủ 11/11 Workflows)*, `google_apps_script_*.gs` |
 | **4** | **Toàn bộ dữ liệu báo cáo hệ sinh thái** *(GA4, Website, Facebook, TikTok, Threads, Zalo)* | 👉 [docs/bao-cao-he-sinh-thai/BAO_CAO_HE_SINH_THAI_KOCITY.md](docs/bao-cao-he-sinh-thai/BAO_CAO_HE_SINH_THAI_KOCITY.md) | [docs/bao-cao-he-sinh-thai/data/](docs/bao-cao-he-sinh-thai/data/), [AdminBIAnalyticsTab.tsx](src/components/AdminBIAnalyticsTab.tsx) |
 
 ---
@@ -27,20 +27,23 @@
 
 ---
 
-## 🧩 Hệ thống 8 n8n Workflows & 2 Google Apps Scripts
+## 🧩 Hệ thống 11 n8n Workflows (`n8n-workflows/`) & 2 Google Apps Scripts
 
-| File | Chức năng chính |
-| :--- | :--- |
-| [kocity_tracking_koc_sample_workflow.n8n](kocity_tracking_koc_sample_workflow.n8n) | Bắt tín hiệu realtime khi 68 KOC bấm nhận mẫu trên web → báo tiến độ Telegram |
-| [kocity_comem_hashtag_apify_workflow.n8n](kocity_comem_hashtag_apify_workflow.n8n) | Quét 4 hashtag `#comem #comemhomelab #adfi #kocity` qua Apify → đối chiếu 68 KOC duyệt → Telegram |
-| [kocity_auto_tiktok_crawler_workflow.n8n](kocity_auto_tiktok_crawler_workflow.n8n) | Quét trực tiếp kênh TikTok công khai 0đ (so sánh mốc `videoCount`) |
-| [kocity_email_confirmation_workflow.n8n](kocity_email_confirmation_workflow.n8n) | Tự động gửi Email HTML xác nhận về Gmail của KOC khi đăng ký chiến dịch |
-| [kocity_koc_approval_email_workflow.json](kocity_koc_approval_email_workflow.json) | Gửi Email thông báo kết quả Duyệt gửi mẫu / Từ chối (hỗ trợ duyệt hàng loạt) |
-| [kocity_sheets_to_email_workflow.n8n](kocity_sheets_to_email_workflow.n8n) | Trigger dòng mới từ Sheet `Data đăng ký mẫu` → gửi Gmail xác nhận |
-| [kocity_sync_5_channels_to_sheets_workflow.json](kocity_sync_5_channels_to_sheets_workflow.json) | Đồng bộ số liệu 5 kênh hệ sinh thái về tab `BI_He_Sinh_Thai` |
-| [kocity_sync_social_channels_workflow.json](kocity_sync_social_channels_workflow.json) | Đồng bộ chỉ số mạng xã hội định kỳ cho Admin BI |
-| [google_apps_script_data_dang_ky_mau.gs](google_apps_script_data_dang_ky_mau.gs) | Chuẩn hóa 9 cột `Sheet tổng` & đồng bộ tự động toàn bộ 9 tab Brand |
-| [google_apps_script_kocity_all_in_one.gs](google_apps_script_kocity_all_in_one.gs) | Apps Script 24/7 nhận POST BI & dự phòng bắn Telegram |
+| STT | File trong `n8n-workflows/` | Chức năng chính |
+| :---: | :--- | :--- |
+| 1 | [1_kocity_gemini_ai_assistant.json](n8n-workflows/1_kocity_gemini_ai_assistant.json) | Trợ lý AI Gemini ("Miu") tư vấn nhận mẫu 0đ & sinh kịch bản TikTok 60s |
+| 2 | [2_kocity_video_sla_deadline.json](n8n-workflows/2_kocity_video_sla_deadline.json) | Tự động hóa giục nộp video & quản lý SLA 5–7 ngày |
+| 3 | [3_kocity_koc_crm_auto_vetting.json](n8n-workflows/3_kocity_koc_crm_auto_vetting.json) | Tự động hóa xét duyệt KOC & đồng bộ CRM |
+| 4 | [4_kocity_tracking_koc_sample_telegram.json](n8n-workflows/4_kocity_tracking_koc_sample_telegram.json) | Bắt tín hiệu realtime khi 68 KOC bấm nhận mẫu trên web → báo tiến độ Telegram |
+| 5 | [5_kocity_comem_hashtag_apify_crawler.json](n8n-workflows/5_kocity_comem_hashtag_apify_crawler.json) | Quét 4 hashtag `#comem #comemhomelab #adfi #kocity` qua Apify → đối chiếu 68 KOC duyệt → Telegram |
+| 6 | [6_kocity_auto_tiktok_free_crawler.json](n8n-workflows/6_kocity_auto_tiktok_free_crawler.json) | Quét trực tiếp kênh TikTok công khai 0đ (so sánh mốc `videoCount`) |
+| 7 | [7_kocity_email_confirmation_koc.json](n8n-workflows/7_kocity_email_confirmation_koc.json) | Tự động gửi Email HTML xác nhận về Gmail của KOC khi đăng ký chiến dịch |
+| 8 | [8_kocity_koc_approval_reject_email.json](n8n-workflows/8_kocity_koc_approval_reject_email.json) | Gửi Email thông báo kết quả Duyệt gửi mẫu / Từ chối (hỗ trợ duyệt hàng loạt) |
+| 9 | [9_kocity_sheets_to_email_trigger.json](n8n-workflows/9_kocity_sheets_to_email_trigger.json) | Trigger dòng mới từ Sheet `Data đăng ký mẫu` → gửi Gmail xác nhận |
+| 10 | [10_kocity_sync_5_channels_bi_sheets.json](n8n-workflows/10_kocity_sync_5_channels_bi_sheets.json) | Đồng bộ số liệu 5 kênh hệ sinh thái về tab `BI_He_Sinh_Thai` (Google Sheets) |
+| 11 | [11_kocity_sync_social_channels.json](n8n-workflows/11_kocity_sync_social_channels.json) | Đồng bộ chỉ số 5 kênh mạng xã hội định kỳ vào Supabase |
+| GS1 | [google_apps_script_data_dang_ky_mau.gs](google_apps_script_data_dang_ky_mau.gs) | Chuẩn hóa 9 cột `Sheet tổng` & đồng bộ tự động toàn bộ 9 tab Brand |
+| GS2 | [google_apps_script_kocity_all_in_one.gs](google_apps_script_kocity_all_in_one.gs) | Apps Script 24/7 nhận POST BI & dự phòng bắn Telegram |
 
 ---
 
