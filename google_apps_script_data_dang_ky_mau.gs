@@ -1,28 +1,23 @@
 /**
  * ==============================================================================
  * GOOGLE APPS SCRIPT — SHEET "DATA ĐĂNG KÝ MẪU" (KOCity)
- * Chuẩn hóa đúng 9 cột theo thứ tự mới mà KHÔNG làm xáo trộn ~928 dòng cũ,
- * đồng thời tự động ghi đúng cột cho mọi đơn KOC đăng ký mới từ kocity.io.vn!
+ * 1. `dongBoTatCaTabBrandTuSheetTong()` -> Đồng bộ lại TOÀN BỘ các tab Brand
+ *    (Tranyoo, Cỏ Mềm, Goojodoq, Bielenda, Lysmilego, Visecret, Ví.Plus,
+ *    Hương Mcare, Happy Skin...) TỪ CHUẨN "Sheet tổng" — đảm bảo 100% đúng cột,
+ *    đủ Số điện thoại, Email, Link TikTok, Sản phẩm, Đơn hàng & GMV!
+ * 2. `doPost(e)` -> Khi KOC đăng ký trên kocity.io.vn, tự động ghi đúng 9 cột
+ *    vào CẢ "Sheet tổng" VÀ tab Brand tương ứng!
  *
- * THỨ TỰ 9 CỘT CHUẨN MỚI:
- * 1. Dấu thời gian
- * 2. Brand đăng ký
- * 3. Sản phẩm đăng ký
- * 4. Tên KOC
- * 5. ID name Tiktok của bạn ?
- * 6. Link kênh TikTok
- * 7. Số điện thoại
- * 8. Email của KOC
- * 9. Đơn hàng và GMV
+ * THỨ TỰ 9 CỘT CHUẨN:
+ * A: Dấu thời gian | B: Brand đăng ký | C: Sản phẩm đăng ký | D: Tên KOC |
+ * E: ID name Tiktok của bạn ? | F: Link kênh TikTok | G: Số điện thoại |
+ * H: Email của KOC | I: Đơn hàng và GMV
  *
- * HƯỚNG DẪN CÀI ĐẶT (30 GIÂY):
- * 1. Mở file Google Sheet "Data đăng ký mẫu" -> Tiện ích mở rộng (Extensions) -> Apps Script
- * 2. Dán toàn bộ đoạn code này đè lên file Code.gs -> Bấm Lưu (Ctrl + S)
- * 3. Trên thanh công cụ Apps Script, chọn hàm `chuyenDoi9CotChuan` -> bấm "Chạy" (Run) 1 lần
- *    => Toàn bộ ~928 dòng cũ trên Sheet sẽ tự động sắp xếp lại sang đúng 9 cột mới trong 2 giây!
- * 4. Bấm Triển khai (Deploy) -> Quản lý các bản triển khai (Manage deployments)
- *    -> Bấm biểu tượng bút chì (Chỉnh sửa) -> Phiên bản: "Phiên bản mới" -> Bấm "Triển khai"
- *    (Giữ nguyên URL Web App hiện tại nên website kocity.io.vn tự động ăn khớp 100%!)
+ * HƯỚNG DẪN CHẠY (20 GIÂY):
+ * 1. Dán toàn bộ code này vào Mã.gs trên Apps Script -> Lưu (Ctrl + S)
+ * 2. Chọn hàm `dongBoTatCaTabBrandTuSheetTong` -> bấm `▶ Chạy` 1 lần
+ *    => Mọi tab Brand sẽ khớp 100% dữ liệu & đúng tên cột y hệt `Sheet tổng`!
+ * 3. Bấm Triển khai -> Quản lý các bản triển khai -> ✏️ -> Phiên bản mới -> Triển khai
  * ==============================================================================
  */
 
@@ -38,64 +33,142 @@ var TARGET_HEADERS = [
   'Đơn hàng và GMV'
 ];
 
-/**
- * CHẠY HÀM NÀY 1 LẦN TRONG APPS SCRIPT ĐỂ SẮP XẾP LẠI TOÀN BỘ DỮ LIỆU CŨ SANG 9 CỘT MỚI
- */
-function chuyenDoi9CotChuan() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getActiveSheet();
-  var data = sheet.getDataRange().getValues();
-  if (data.length === 0) return;
+function normalizeText_(s) {
+  return String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^a-z0-9.\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
-  var rawHeaders = data[0].map(function (h) {
+function brandMatchesTab_(brandText, tabName) {
+  var b = normalizeText_(brandText);
+  var t = normalizeText_(tabName);
+  if (!b || !t) return false;
+  if (b.indexOf(t) !== -1) return true;
+
+  // Hỗ trợ tên tab viết gọn hoặc không dấu cách (vd: "CoMem", "ViPlus", "HappySkin", "Mcare")
+  var bCompact = b.replace(/[\s.]+/g, '');
+  var tCompact = t.replace(/[\s.]+/g, '');
+  if (tCompact.length >= 3 && bCompact.indexOf(tCompact) !== -1) return true;
+
+  // Bắt theo từ khóa thương hiệu chính trong tên tab
+  var aliases = [
+    ['co mem', 'comem'],
+    ['goojodoq'],
+    ['visecret'],
+    ['bielenda', 'toptotoes'],
+    ['tranyoo'],
+    ['lysmilego', 'redubeauty'],
+    ['vi.plus', 'vi plus', 'viplus'],
+    ['mcare', 'huong mcare'],
+    ['happy skin', 'happyskin']
+  ];
+  for (var i = 0; i < aliases.length; i++) {
+    var group = aliases[i];
+    var tabInGroup = group.some(function (kw) {
+      return t.indexOf(kw) !== -1 || tCompact.indexOf(kw.replace(/[\s.]+/g, '')) !== -1;
+    });
+    if (tabInGroup) {
+      return group.some(function (kw) {
+        return b.indexOf(kw) !== -1 || bCompact.indexOf(kw.replace(/[\s.]+/g, '')) !== -1;
+      });
+    }
+  }
+  return false;
+}
+
+function formatPhoneCell_(val) {
+  var s = String(val || '').trim();
+  if (!s) return '';
+  return /^0\d+$/.test(s) ? ("'" + s) : s;
+}
+
+/**
+ * CHẠY HÀM NÀY 1 LẦN ĐỂ ĐỒNG BỘ LẠI TOÀN BỘ CÁC TAB BRAND TỪ "Sheet tổng"
+ * (Đảm bảo dữ liệu từng cột khớp 100% với tên cột & đủ SĐT giống hệt Sheet tổng)
+ */
+function dongBoTatCaTabBrandTuSheetTong() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var masterSheet = ss.getSheetByName('Sheet tổng') || ss.getSheets()[0];
+  var masterData = masterSheet.getDataRange().getValues();
+  if (masterData.length < 2) return;
+
+  // Đọc vị trí 9 cột chuẩn từ dòng 1 của Sheet tổng
+  var mHeaders = masterData[0].map(function (h) {
     return String(h || '').trim().toLowerCase();
   });
 
-  function findColIdx(keywords, fallbackIdx) {
-    for (var i = 0; i < rawHeaders.length; i++) {
-      var h = rawHeaders[i];
+  function findIdx(headers, keywords, fallback) {
+    for (var i = 0; i < headers.length; i++) {
       for (var k = 0; k < keywords.length; k++) {
-        if (h.indexOf(keywords[k]) !== -1) return i;
+        if (headers[i].indexOf(keywords[k]) !== -1) return i;
       }
     }
-    return fallbackIdx;
+    return fallback;
   }
 
-  // Tự động nhận diện vị trí cột hiện tại theo tên (kể cả khi bạn đã kéo cột hay chưa)
-  var idxTime    = findColIdx(['dấu thời gian', 'timestamp', 'thời gian'], 0);
-  var idxBrand   = findColIdx(['brand'], 1);
-  var idxName    = findColIdx(['tên koc', 'ten koc', 'họ tên'], 2);
-  var idxPhone   = findColIdx(['số điện thoại', 'điện thoại', 'phone', 'sđt'], 3);
-  var idxTiktok  = findColIdx(['id name', 'tiktok của bạn'], 4);
-  var idxEmail   = findColIdx(['email'], 5);
-  var idxProduct = findColIdx(['sản phẩm', 'san pham'], 6);
-  var idxGmv     = findColIdx(['đơn hàng', 'gmv', 'gvm'], 7);
-  var idxLink    = findColIdx(['link kênh', 'link kenh'], 8);
+  var iTime    = findIdx(mHeaders, ['dấu thời gian', 'timestamp', 'thời gian'], 0);
+  var iBrand   = findIdx(mHeaders, ['brand'], 1);
+  var iProduct = findIdx(mHeaders, ['sản phẩm', 'san pham'], 2);
+  var iName    = findIdx(mHeaders, ['tên koc', 'ten koc', 'họ tên'], 3);
+  var iTiktok  = findIdx(mHeaders, ['id name', 'tiktok của bạn'], 4);
+  var iLink    = findIdx(mHeaders, ['link kênh', 'link kenh'], 5);
+  var iPhone   = findIdx(mHeaders, ['số điện thoại', 'điện thoại', 'phone', 'sđt'], 6);
+  var iEmail   = findIdx(mHeaders, ['email'], 7);
+  var iGmv     = findIdx(mHeaders, ['đơn hàng', 'gmv', 'gvm'], 8);
 
-  var newRows = [TARGET_HEADERS];
-
-  for (var r = 1; r < data.length; r++) {
-    var row = data[r];
-    newRows.push([
-      row[idxTime]    !== undefined ? row[idxTime]    : '',
-      row[idxBrand]   !== undefined ? row[idxBrand]   : '',
-      row[idxProduct] !== undefined ? row[idxProduct] : '',
-      row[idxName]    !== undefined ? row[idxName]    : '',
-      row[idxTiktok]  !== undefined ? row[idxTiktok]  : '',
-      row[idxLink]    !== undefined ? row[idxLink]    : '',
-      row[idxPhone]   !== undefined ? row[idxPhone]   : '',
-      row[idxEmail]   !== undefined ? row[idxEmail]   : '',
-      row[idxGmv]     !== undefined ? row[idxGmv]     : ''
+  // Chuẩn hóa danh sách dòng sạch từ Sheet tổng
+  var cleanMasterRows = [];
+  for (var r = 1; r < masterData.length; r++) {
+    var row = masterData[r];
+    if (!row[iTime] && !row[iBrand] && !row[iTiktok] && !row[iEmail]) continue;
+    cleanMasterRows.push([
+      row[iTime]    !== undefined ? row[iTime]    : '',
+      row[iBrand]   !== undefined ? row[iBrand]   : '',
+      row[iProduct] !== undefined ? row[iProduct] : '',
+      row[iName]    !== undefined ? row[iName]    : '',
+      row[iTiktok]  !== undefined ? row[iTiktok]  : '',
+      row[iLink]    !== undefined ? row[iLink]    : '',
+      formatPhoneCell_(row[iPhone]),
+      row[iEmail]   !== undefined ? row[iEmail]   : '',
+      row[iGmv]     !== undefined ? row[iGmv]     : ''
     ]);
   }
 
-  // Ghi đè lại đúng 9 cột chuẩn mới trong 1 lần
-  sheet.getRange(1, 1, newRows.length, TARGET_HEADERS.length).setValues(newRows);
+  var allSheets = ss.getSheets();
+  for (var s = 0; s < allSheets.length; s++) {
+    var sheet = allSheets[s];
+    if (sheet.getSheetId() === masterSheet.getSheetId()) continue;
+
+    var tabName = sheet.getName();
+    var matched = cleanMasterRows.filter(function (row) {
+      return brandMatchesTab_(row[1], tabName);
+    });
+
+    if (matched.length === 0) {
+      Logger.log('Bỏ qua tab (không khớp Brand nào trong Sheet tổng): ' + tabName);
+      continue;
+    }
+
+    // Xóa sạch 9 cột A:I cũ bị lệch (giữ nguyên các cột ghi chú từ cột J trở đi nếu có)
+    var maxRows = Math.max(sheet.getLastRow(), matched.length + 1);
+    sheet.getRange(1, 1, maxRows, TARGET_HEADERS.length).clearContent();
+
+    var out = [TARGET_HEADERS].concat(matched);
+    sheet.getRange(1, 1, out.length, TARGET_HEADERS.length).setValues(out);
+    Logger.log('✅ Đã đồng bộ tab "' + tabName + '": ' + matched.length + ' dòng chuẩn 9 cột từ Sheet tổng');
+  }
+
   SpreadsheetApp.flush();
 }
 
 /**
- * NHẬN ĐƠN ĐĂNG KÝ MỚI TỪ WEBSITE KOCITY.IO.VN -> GHI ĐÚNG VÀO CỘT TƯƠNG ỨNG THEO TÊN CỘT
+ * NHẬN ĐƠN ĐĂNG KÝ MỚI TỪ WEBSITE KOCITY.IO.VN
+ * -> Tự động ghi chuẩn 9 cột vào CẢ "Sheet tổng" VÀ tab Brand tương ứng!
  */
 function doPost(e) {
   try {
@@ -103,7 +176,7 @@ function doPost(e) {
     var data = JSON.parse(raw);
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getActiveSheet();
+    var masterSheet = ss.getSheetByName('Sheet tổng') || ss.getSheets()[0];
 
     var timestamp = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy hh:mm a');
     var brand = data.campaignName || data.brandName || '';
@@ -111,7 +184,7 @@ function doPost(e) {
     var kocName = data.kocName || '';
     var tiktokHandle = data.tiktokHandle || '';
     var channelLink = data.channelLink || (tiktokHandle ? 'https://www.tiktok.com/' + String(tiktokHandle).replace(/^@?/, '@') : '');
-    var phone = data.phone ? ("'" + String(data.phone).replace(/^'+/, '')) : '';
+    var phone = formatPhoneCell_(data.phone);
     var email = data.email || data.kocEmail || data.address || '';
     var ordersAndGmv = data.ordersAndGmv || (
       (data.monthlyOrders || data.monthlyAvgGmv)
@@ -119,48 +192,34 @@ function doPost(e) {
         : ''
     );
 
-    // Đọc tiêu đề dòng 1 hiện tại của Sheet để luôn ghi đúng cột (dù Sheet đang ở thứ tự cũ hay mới)
-    var lastCol = Math.max(sheet.getLastColumn(), 9);
-    var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) {
-      return String(h || '').trim().toLowerCase();
-    });
+    var newRow = [
+      timestamp,
+      brand,
+      product,
+      kocName,
+      tiktokHandle,
+      channelLink,
+      phone,
+      email,
+      ordersAndGmv
+    ];
 
-    // Nếu Sheet chưa có tiêu đề, tự tạo dòng tiêu đề chuẩn 9 cột mới
-    if (!headers[0] && !headers[1]) {
-      sheet.getRange(1, 1, 1, TARGET_HEADERS.length).setValues([TARGET_HEADERS]);
-      headers = TARGET_HEADERS.map(function (h) { return h.toLowerCase(); });
-    }
+    // 1. Ghi vào Sheet tổng
+    masterSheet.appendRow(newRow);
 
-    var rowValues = new Array(TARGET_HEADERS.length);
-    for (var i = 0; i < TARGET_HEADERS.length; i++) rowValues[i] = '';
-
-    function setByKeyword(keywords, fallbackIdx, val) {
-      for (var c = 0; c < headers.length; c++) {
-        var h = headers[c];
-        for (var k = 0; k < keywords.length; k++) {
-          if (h.indexOf(keywords[k]) !== -1) {
-            rowValues[c] = val;
-            return;
-          }
-        }
+    // 2. Tự động ghi thêm vào tab Brand tương ứng (nếu tồn tại)
+    var allSheets = ss.getSheets();
+    for (var s = 0; s < allSheets.length; s++) {
+      var sh = allSheets[s];
+      if (sh.getSheetId() === masterSheet.getSheetId()) continue;
+      if (brandMatchesTab_(brand, sh.getName())) {
+        sh.appendRow(newRow);
+        break;
       }
-      if (rowValues[fallbackIdx] === '') rowValues[fallbackIdx] = val;
     }
-
-    setByKeyword(['dấu thời gian', 'timestamp', 'thời gian'], 0, timestamp);
-    setByKeyword(['brand'], 1, brand);
-    setByKeyword(['sản phẩm', 'san pham'], 2, product);
-    setByKeyword(['tên koc', 'ten koc', 'họ tên'], 3, kocName);
-    setByKeyword(['id name', 'tiktok của bạn'], 4, tiktokHandle);
-    setByKeyword(['link kênh', 'link kenh'], 5, channelLink);
-    setByKeyword(['số điện thoại', 'điện thoại', 'phone'], 6, phone);
-    setByKeyword(['email'], 7, email);
-    setByKeyword(['đơn hàng', 'gmv', 'gvm'], 8, ordersAndGmv);
-
-    sheet.appendRow(rowValues);
 
     return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, message: 'Đã ghi đơn KOC vào đúng cột chuẩn!' }))
+      .createTextOutput(JSON.stringify({ ok: true, message: 'Đã ghi đơn KOC chuẩn 9 cột vào Sheet tổng & tab Brand!' }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService

@@ -1,0 +1,138 @@
+{
+  "project": "KOCity (kocity.io.vn)",
+  "generated_at": "2026-12-03",
+  "platforms": {
+    "google_analytics_ga4": {
+      "property": "kocity.io.vn",
+      "views_latest_sync": 17560,
+      "active_users_latest_sync": 439,
+      "users_90d": 770,
+      "events_90d": 11000,
+      "top_country": { "country": "Vietnam", "users": 739 },
+      "traffic_sources_sessions": {
+        "organic_social": 232,
+        "zalo": 130,
+        "facebook": 68,
+        "direct": 62
+      }
+    },
+    "website": {
+      "url": "https://kocity.io.vn",
+      "registered_kocs_total_rows": 541,
+      "registered_kocs_unique_handles": 466,
+      "sample_applications_total": 464,
+      "brands_active_count": 9,
+      "applications_by_brand": {
+        "Co Mem Homelab": 82,
+        "Goojodoq Viet Nam": 80,
+        "Toptotoes x Bielenda": 78,
+        "Happy Skin": 59,
+        "Tranyoo Viet Nam": 51,
+        "Huong Mcare": 48,
+        "Redubeauty x Lysmilego": 30,
+        "Visecret Bra": 18,
+        "Vi.Plus": 13
+      }
+    },
+    "threads": {
+      "handle": "@kocity_booking",
+      "period": "90d",
+      "views": 17445,
+      "reach_viewers": 8442,
+      "engagements": 218,
+      "followers": 13,
+      "new_followers": 13,
+      "engagement_rate_views_pct": 1.25,
+      "engagement_rate_reach_pct": 2.58,
+      "share_of_social_views_pct": 93.68,
+      "role": "Top-of-Funnel Lead Acquisition #1"
+    },
+    "facebook": {
+      "page_name": "KOCity Việt Nam",
+      "page_id": "61595490457487",
+      "period": "28d",
+      "views": 789,
+      "page_visits": 194,
+      "followers": 41,
+      "new_followers": 35,
+      "engagements": 38,
+      "engagement_rate_views_pct": 4.82,
+      "non_follower_view_share_pct": 76.0,
+      "ga4_web_sessions": 68,
+      "role": "Social Proof & Highest Engagement Rate"
+    },
+    "tiktok": {
+      "official_channel": {
+        "handle": "@kocityvn",
+        "views": 387,
+        "engagements": 15,
+        "followers": 4,
+        "engagement_rate_views_pct": 3.88
+      },
+      "co_mem_koc_video_audit": {
+        "unique_videos_audited": 88,
+        "total_views": 201815,
+        "total_likes": 1604,
+        "total_comments": 874,
+        "total_shares": 368,
+        "total_engagements": 2846,
+        "wave_1": {
+          "reviewed": 190,
+          "brand_approved": 72,
+          "adfi_approved": 68,
+          "videos_submitted": 60,
+          "unique_videos": 59,
+          "fulfillment_rate_pct": 83.3,
+          "total_views": 188623,
+          "avg_views_per_video": 3197,
+          "share_of_total_views_pct": 93.46,
+          "likes": 1341,
+          "comments": 691,
+          "shares": 318,
+          "top_video": {
+            "koc": "@linhlan633",
+            "views": 104500,
+            "url": "https://www.tiktok.com/@linhlan633/video/7711369843437522194"
+          },
+          "top_20_10_gift_video": {
+            "koc": "@meemtom1010",
+            "views": 42600,
+            "url": "https://www.tiktok.com/@meemtom1010/video/7695426052247555349"
+          }
+        },
+        "wave_2": {
+          "reviewed": 307,
+          "brand_approved": 36,
+          "adfi_approved": 32,
+          "videos_submitted": 29,
+          "unique_videos": 29,
+          "fulfillment_rate_pct": 80.6,
+          "total_views": 13192,
+          "avg_views_per_video": 455,
+          "share_of_total_views_pct": 6.54,
+          "likes": 263,
+          "comments": 183,
+          "shares": 50,
+          "top_video": {
+            "koc": "@tudonu11",
+            "views": 2255,
+            "url": "https://www.tiktok.com/@tudonu11/video/7696444063146413333"
+          }
+        },
+        "campaign_moi": {
+          "reviewed": 139,
+          "brand_approved": 68,
+          "adfi_approved": 64,
+          "videos_submitted": 0
+        }
+      }
+    },
+    "zalo": {
+      "group_url": "https://zalo.me/g/cjenmz664",
+      "members": 329,
+      "ga4_web_sessions": 130,
+      "member_to_web_ratio_pct": 39.5,
+      "role": "Bottom-of-Funnel KOC Conversion & Retention #1"
+    }
+  }
+}
