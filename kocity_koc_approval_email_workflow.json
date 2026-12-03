@@ -72,7 +72,7 @@
         "message": "={{ $json.emailHtml }}",
         "options": {
           "appendAttribution": false,
-          "senderName": "KOCity - Nền Tảng KOC Nhận Mẫu 0đ"
+          "senderName": "KOCity"
         }
       },
       "id": "gmail-send-koc",

@@ -28,3 +28,4 @@ services:
 volumes:
   kocity_metabase_data:
     driver: local
+

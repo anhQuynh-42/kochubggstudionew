@@ -6,6 +6,8 @@
 > **Dữ liệu nguồn đính kèm (máy đọc được):**
 > - Snapshot 5 kênh CSV: [`data/bi_he_sinh_thai_snapshot.csv`](data/bi_he_sinh_thai_snapshot.csv)
 > - Dữ liệu tổng hợp JSON (KPIs + 6 kênh + 3 đợt Cỏ Mềm + 88 Video Audit): [`data/ecosystem_kpis_summary.json`](data/ecosystem_kpis_summary.json)
+> - Dữ liệu quét thực tế 88 video TikTok Cỏ Mềm Đợt 1 & Đợt 2 (JSON): [`data/comem_wave1_wave2_video_audit.json`](data/comem_wave1_wave2_video_audit.json)
+> - Danh sách thực tế 68 KOC nhận mẫu 0đ Cỏ Mềm Campaign mới (CSV): [`data/koc_68_danh_sach_nhan_mau_cap_nhat.csv`](data/koc_68_danh_sach_nhan_mau_cap_nhat.csv)
 
 ---
 

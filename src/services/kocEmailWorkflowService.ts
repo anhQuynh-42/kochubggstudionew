@@ -137,7 +137,7 @@ export function buildKocStatusEmailTemplate(
   const marketplaceUrl = 'https://kocity.io.vn';
 
   if (decision === 'approved') {
-    const subject = `🎉 [KOCity] Chúc mừng ${kocName}! Hồ sơ nhận mẫu "${campaignName}" đã được DUYỆT`;
+    const subject = `[KOCity] Thông báo duyệt hồ sơ chiến dịch "${campaignName}" - ${kocName}`;
     const plainText = `Chúc mừng ${kocName} (${handle})!\nHồ sơ đăng ký nhận mẫu (${code}) cho chiến dịch "${campaignName}" đã được DUYỆT THÀNH CÔNG.\n- Sản phẩm mẫu: ${sampleName}\n- Mã vận đơn: ${shippingCode}\n- Lưu ý: Sau khi nhận hàng, bạn vui lòng lên bài video review trong vòng 5-7 ngày và nộp link tại: ${myAppsUrl}`;
     const html = `
 <div style="font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;background:#f8fafc;padding:24px;border-radius:20px;">
